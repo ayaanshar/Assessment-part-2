@@ -1,5 +1,6 @@
 package io.github.duckduckgoose.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -8,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import io.github.duckduckgoose.utils.GlobalVariables;
+
+import java.util.ArrayList;
 
 /**
  * Takes care of all things HUD related in the game
@@ -29,6 +32,11 @@ public class GameHUD {
     private Label eventCountdownLabel;
     private Label finalScoreLabel;
     private Label winLabel;
+    private Label endMessageLabel;
+    private Label namePromptLabel;
+    private Label nameLabel;
+    private Label leaderboardLabel;
+    private Label restartLabel;
 
     private int score = 0;
     private float scoreCooldown = 0f;
@@ -131,12 +139,37 @@ public class GameHUD {
         stage.addActor(winTable);
 
         winLabel = new Label("", skin);
-        winLabel.setFontScale(2);
-        winTable.add(winLabel).expand().row();
+        winLabel.setFontScale(3);
+        winTable.add(winLabel).padBottom(20).row();
 
-        finalScoreLabel = new Label("Final score:", skin);
+        endMessageLabel = new Label("", skin);
+        endMessageLabel.setFontScale(2);
+        winTable.add(endMessageLabel).padBottom(20).row();
+
+        finalScoreLabel = new Label("", skin);
         finalScoreLabel.setFontScale(2);
-        winTable.add(finalScoreLabel).expand();
+        winTable.add(finalScoreLabel).padBottom(40).row();
+
+        //shown when the player gets a high score and needs to type their name
+        namePromptLabel = new Label("New high score! Type your name and press ENTER", skin);
+        namePromptLabel.setFontScale(1.5f);
+        namePromptLabel.setVisible(false);
+        winTable.add(namePromptLabel).padBottom(10).row();
+
+        nameLabel = new Label("", skin);
+        nameLabel.setFontScale(2);
+        nameLabel.setColor(Color.YELLOW);
+        nameLabel.setVisible(false);
+        winTable.add(nameLabel).padBottom(20).row();
+
+        leaderboardLabel = new Label("", skin);
+        leaderboardLabel.setFontScale(1.5f);
+        leaderboardLabel.setVisible(false);
+        winTable.add(leaderboardLabel).padBottom(20).row();
+
+        restartLabel = new Label("Press SPACE to restart", skin);
+        restartLabel.setFontScale(2);
+        winTable.add(restartLabel);
     }
 
     // Event countdown
@@ -199,23 +232,42 @@ public class GameHUD {
         }
     }
 
-    /**
-     * Displays the final score that the player has achieved.
-     *
-     * @param message a formatted string message to be display the score
-     */
-    public void showFinalScore(String message) {
-        winLabel.setText(message);
-        // Your final score is your in game points + time remaining
-        int finalScore = (int) (score + timeRemaining);
-        // Default value of high score is 0 if it's not found
-        int highScore = GlobalVariables.preferences.getInteger("highscore", 0);
+    //shows the name as it's being typed, the underscore shows where the next letter goes
+    public void showNameEntry(String name) {
+        namePromptLabel.setVisible(true);
+        nameLabel.setText(name + "_");
+        nameLabel.setVisible(true);
+        leaderboardLabel.setVisible(false);
+        restartLabel.setVisible(false); //can't restart until the name has been saved
+    }
 
-        if (finalScore > highScore) {
-            highScore = finalScore;
-            GlobalVariables.preferences.putInteger("highscore", highScore);
+    //hides the name and shows the top 5 scores
+    public void showLeaderboard(ArrayList<String[]> entries) {
+        namePromptLabel.setVisible(false);
+        nameLabel.setVisible(false);
+
+        String text = "LEADERBOARD\n";
+        for (int i = 0; i < entries.size(); i++) {
+            text += (i + 1) + ". " + entries.get(i)[0] + " - " + entries.get(i)[1] + "\n";
         }
-        finalScoreLabel.setText(score + " + " + (int) timeRemaining + " seconds " + " = " + finalScore + ", \nHigh score : " + highScore);
+        leaderboardLabel.setText(text);
+        leaderboardLabel.setVisible(true);
+        restartLabel.setVisible(true);
+    }
+
+    /**
+     * Shows the end screen with a different title and message depending on how the game ended.
+     *
+     * @param title the main heading, e.g. "You died!"
+     * @param titleColour the colour of the heading
+     * @param message the line underneath explaining how the game ended
+     * @param finalScore the player's score including any time bonus
+     */
+    public void showEndScreen(String title, Color titleColour, String message, int finalScore) {
+        winLabel.setText(title);
+        winLabel.setColor(titleColour);
+        endMessageLabel.setText(message);
+        finalScoreLabel.setText("Score: " + finalScore);
         winTable.setVisible(true);
     }
 
@@ -256,5 +308,16 @@ public class GameHUD {
         timeRemaining = GlobalVariables.gameDuration;
         winTable.setVisible(false);
         updateTimerLabel();
+        namePromptLabel.setVisible(false);
+        nameLabel.setVisible(false);
+        leaderboardLabel.setVisible(false);
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public float getTimeRemaining() {
+        return timeRemaining;
     }
 }

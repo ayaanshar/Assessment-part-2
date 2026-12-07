@@ -24,6 +24,7 @@ import io.github.duckduckgoose.mapping.GameMap;
 import io.github.duckduckgoose.ui.GameHUD;
 import io.github.duckduckgoose.utils.GlobalVariables;
 import io.github.duckduckgoose.utils.ItemStack;
+import io.github.duckduckgoose.utils.Leaderboard;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -39,6 +40,14 @@ public class Main extends ApplicationAdapter {
     OrthographicCamera camera;
     FitViewport viewport;
     private float deltaTime;
+    private boolean playerDead = false;
+    private boolean playerWon = false;
+    private boolean timeUp = false;
+    private int finalScore = 0;
+    private Leaderboard leaderboard;
+    private boolean enteringName = false;
+    private String playerName = "";
+    private static final int maxNameLength = 10;
 
     Player player;
     ArrayList<Goose> geese = new ArrayList<>();
@@ -90,6 +99,7 @@ public class Main extends ApplicationAdapter {
         spawn = gameMap.getPlayerSpawn();
         player = new Player(spawn.x, spawn.y);
         gameHud = new GameHUD(stage, player.getHotbar().getTable());
+        leaderboard = new Leaderboard();
 
         startGame();
     }
@@ -138,7 +148,7 @@ public class Main extends ApplicationAdapter {
 
         // Updating Camera
         targetX = player.getX(); targetY = player.getY();
-        // using linear interpolation to add some smooth factor to the trackinge = Gdx.graphics.getDeltaTime();
+        // using linear interpolation to add some smooth factor to the tracking = Gdx.graphics.getDeltaTime();
         float smooth = 1f - (float) Math.pow(1f - GlobalVariables.lerpFactor, deltaTime * 60f);
         camera.position.x = MathUtils.lerp(camera.position.x, targetX, smooth);
         camera.position.y = MathUtils.lerp(camera.position.y, targetY, smooth);
@@ -163,12 +173,8 @@ public class Main extends ApplicationAdapter {
 
             batch.begin();
 
-            // Updates
-            if (player.alive) {
-                if (gameHud.tickTimer(deltaTime)) {
-                    player.alive = false;
-                    gameHud.showFinalScore("You survived the geese!");
-                }
+            //nothing updates once the game has ended
+            if (!playerDead && !playerWon && !timeUp) {
                 collisionHandler.update();
                 eventsHandler.update(deltaTime);
                 player.update(deltaTime);
@@ -176,10 +182,35 @@ public class Main extends ApplicationAdapter {
                 player.draw(batch);
                 updateGeese();
 
-            } else {
-                player.getHotbar().clearItems();
-                // Press space to restart game
-                if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
+                if (player.getHealth() <= 0) {
+                    playerDead = true;
+                    calculateFinalScore(false); //no time bonus if you die
+                    gameHud.showEndScreen("You died!", Color.RED, "The geese got you", finalScore);
+                }
+                else if (checkWin()) {
+                    playerWon = true;
+                    calculateFinalScore(true);
+                    gameHud.showEndScreen("You win!", Color.GREEN, "You fed all the geese!", finalScore);
+                }
+                else if (gameHud.tickTimer(deltaTime)) {
+                    timeUp = true;
+                    calculateFinalScore(true);
+                    gameHud.showEndScreen("Time's up!", Color.GREEN, "You survived the geese!", finalScore);
+                }
+            }
+            else {
+                //still draws the player and geese where they were so the screen doesn't go blank
+                player.draw(batch);
+                for (Goose goose : geese) {
+                    goose.draw(batch);
+                }
+                gameHud.hideEventCountdown(); //stops an event countdown being stuck on the end screen
+
+                if (enteringName) {
+                    typeName();
+                }
+                //you can only restart once you've finished typing your name
+                else if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
                     resetGame();
                 }
             }
@@ -191,13 +222,6 @@ public class Main extends ApplicationAdapter {
             shape.begin(ShapeRenderer.ShapeType.Filled);
             displayHealthBar(shape);
             shape.end();
-
-            // Final check if the player won or not
-
-            if (checkWin()) {
-                player.alive = false;
-                gameHud.showFinalScore("You fed all the geese!");
-            }
         }
 
         stage.getViewport().apply();
@@ -205,6 +229,7 @@ public class Main extends ApplicationAdapter {
         stage.draw();
 
     }
+
 
     @Override
     public void resize(int width, int height) {
@@ -257,6 +282,49 @@ public class Main extends ApplicationAdapter {
         } return true;
     }
 
+    //works out the final score once the game ends, and asks for a name if it made the leaderboard
+    private void calculateFinalScore(boolean addTimeBonus) {
+        finalScore = gameHud.getScore();
+        if (addTimeBonus) {
+            finalScore += (int) gameHud.getTimeRemaining();
+        }
+
+        if (leaderboard.isHighScore(finalScore)) {
+            enteringName = true;
+            playerName = "";
+            gameHud.showNameEntry(playerName);
+        }
+        else {
+            gameHud.showLeaderboard(leaderboard.getEntries());
+        }
+    }
+
+    //lets the player type their name with the letter keys, backspace deletes a letter and enter saves it
+    private void typeName() {
+        //checks every letter key from A to Z, Input.Keys numbers them one after another
+        for (int key = Input.Keys.A; key <= Input.Keys.Z; key++) {
+            if (Gdx.input.isKeyJustPressed(key) && playerName.length() < maxNameLength) {
+                playerName += Input.Keys.toString(key);
+            }
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.BACKSPACE) && playerName.length() > 0) {
+            playerName = playerName.substring(0, playerName.length() - 1);
+        }
+        gameHud.showNameEntry(playerName);
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+            if (playerName.isEmpty()) {
+                playerName = "ANON";
+            }
+            leaderboard.addScore(playerName, finalScore);
+            enteringName = false;
+            gameHud.showLeaderboard(leaderboard.getEntries());
+        }
+    }
+
+
+
     /**
      * Used to update items that can be picked up + bird seeds
      */
@@ -273,15 +341,27 @@ public class Main extends ApplicationAdapter {
         }
     }
 
+
+
     /**
      * Reset game ensures that the same player object can be reused per restart
      */
     private void resetGame() {
+        playerDead = false;
+        playerWon = false;
+        timeUp = false;
+        enteringName = false;
+        playerName = "";
 
         player.resetHealth();
         player.getDroppedSeeds().clear();
+        player.getHotbar().clearItems(); //otherwise startGame adds seeds on top of the leftover ones
+        pickableItems.clear(); //otherwise another energy drink is added every restart
+        GlobalVariables.playerSpeedMultiplier = GlobalVariables.defaultSpeedMultiplier; //in case you died with the speed boost on
+
         gameHud.reset();
-        // have a position so this is one call (abstract entity)
+        gameHud.hideEventCountdown();
+
         player.setX(spawn.x);
         player.setY(spawn.y);
         startGame();

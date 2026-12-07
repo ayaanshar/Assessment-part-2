@@ -1,7 +1,6 @@
 package io.github.duckduckgoose.utils;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
@@ -44,8 +43,6 @@ public class GlobalVariables {
     public static final Skin skin = new Skin(Gdx.files.internal("ver_3/ui/glassy-ui.json"));
     public static final String gooseSheetPath = "ver_3/assets/sprites/goose_walk.png";
     public static final String duckSheetPath = "ver_3/assets/sprites/duck_walk.png";
-    // LibGdx has its own preferences module that allows you to save temp data like high scores for example
-    public static final Preferences preferences = Gdx.app.getPreferences("duckduckgoose");
 
     public static final float gameDuration = 300f; // --> 5 minutes
     public static final float scoreCooldown = 0.5f;
