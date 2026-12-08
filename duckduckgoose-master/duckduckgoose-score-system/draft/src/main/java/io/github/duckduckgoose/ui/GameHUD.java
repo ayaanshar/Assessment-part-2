@@ -81,7 +81,7 @@ public class GameHUD {
         mainTable.add(movement_label).width(100).height(100).left().expand().padLeft(10);
         mainTable.row();
 
-        Label items_label = new Label("Equip items by pressing 1-5 on the number keys, E to use items", skin);
+        Label items_label = new Label("Equip items by pressing 1-5 on the number keys, E or left click to use items, aim with the mouse", skin);
         mainTable.add(items_label).width(100).height(100).left().expand().padLeft(10);
         mainTable.row();
 

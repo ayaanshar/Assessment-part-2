@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import io.github.duckduckgoose.effects.EffectsHandler;
 import io.github.duckduckgoose.effects.SpeedEffect;
+import io.github.duckduckgoose.entities.Goose;
 import io.github.duckduckgoose.entities.Player;
 import io.github.duckduckgoose.utils.GlobalVariables;
 
@@ -80,6 +81,30 @@ public abstract class AbstractItem {
 
     public boolean isCollected() {
         return collected;
+    }
+
+    //called every frame for the items in the hotbar
+    //empty unless an item needs it, e.g. the water bottle moving its droplets
+    public void update(float delta, ArrayList<Goose> geese) {
+
+    }
+
+    public void render(ShapeRenderer shapeRenderer) {
+
+    }
+
+    //text shown in the corner of the hotbar slot, if it's empty the slot shows how many there are instead
+    public String getHudText() {
+        return "";
+    }
+
+    //returns true if using the item takes one away from its stack in the hotbar
+    public boolean isUsedUp() {
+        return true;
+    }
+
+    public boolean isFinished() {
+        return false;
     }
 
 }

@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -17,9 +18,7 @@ import io.github.duckduckgoose.collision.CollisionHandler;
 import io.github.duckduckgoose.entities.Goose;
 import io.github.duckduckgoose.entities.Player;
 import io.github.duckduckgoose.events.EventsHandler;
-import io.github.duckduckgoose.items.AbstractItem;
-import io.github.duckduckgoose.items.BirdSeeds;
-import io.github.duckduckgoose.items.EnergyDrink;
+import io.github.duckduckgoose.items.*;
 import io.github.duckduckgoose.mapping.GameMap;
 import io.github.duckduckgoose.ui.GameHUD;
 import io.github.duckduckgoose.utils.GlobalVariables;
@@ -114,6 +113,9 @@ public class Main extends ApplicationAdapter {
         // Initialise the items in the hotbar
         player.pickUpItem(new EnergyDrink(0,0));
         player.pickUpStack(new ItemStack(new BirdSeeds(0,0), GlobalVariables.geeseQuantity * 2 + 12));
+        player.pickUpStack(new ItemStack(new Donut(0, 0), 2));
+        player.pickUpItem(new Toast(0, 0));
+        player.pickUpItem(new WaterBottle(0, 0));
 
         // Instantiating geese
         geese.clear();
@@ -177,7 +179,28 @@ public class Main extends ApplicationAdapter {
             if (!playerDead && !playerWon && !timeUp) {
                 collisionHandler.update();
                 eventsHandler.update(deltaTime);
+
+                //For aiming the water bottle
+                //unproject converts the mouse position on the screen to a position in the game world
+                Vector3 mouse = camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
+                player.setAimTarget(mouse.x, mouse.y);
+
                 player.update(deltaTime);
+
+                //runs every frame, moves the water droplets and checks if they've hit a goose
+                player.getHotbar().updateItems(deltaTime, geese);
+
+                //removes dead geese from the game
+                //loops backwards so removing a goose doesn't skip the next one
+                for (int i = geese.size() - 1; i >= 0; i--) {
+                    Goose goose = geese.get(i);
+                    if (goose.isDead()) {
+                        gameHud.addScore(goose.getKillPoints());
+                        goose.dispose();
+                        geese.remove(i);
+                    }
+                }
+
                 updateItems();
                 player.draw(batch);
                 updateGeese();
@@ -218,7 +241,14 @@ public class Main extends ApplicationAdapter {
             batch.end();
             gameMap.renderAbove(camera);
 
+            //rendering the water droplets, uses the game camera so they're drawn in the right place on the map
+            shape.setProjectionMatrix(camera.combined);
+            shape.begin(ShapeRenderer.ShapeType.Filled);
+            player.getHotbar().renderItems(shape);
+            shape.end();
+
             // Healthbar
+            shape.setProjectionMatrix(uiCamera.combined);
             shape.begin(ShapeRenderer.ShapeType.Filled);
             displayHealthBar(shape);
             shape.end();

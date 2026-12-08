@@ -43,3 +43,17 @@ tasks.named('run') {
     def glvndLib = '/nix/store/adas3ix7v8zry5i1nqagc2j76y0ka7rx-libglvnd-1.7.0/lib'
     environment 'LD_LIBRARY_PATH', "/run/opengl-driver/lib:${glvndLib}:${System.getenv('LD_LIBRARY_PATH') ?: ''}"
 }
+
+jar {
+    archiveFileName = 'duckduckgoose.jar'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': application.mainClass
+    }
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+}
+

@@ -4,12 +4,16 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import io.github.duckduckgoose.items.AbstractItem;
 import io.github.duckduckgoose.utils.ItemStack;
 import io.github.duckduckgoose.utils.GlobalVariables;
 import io.github.duckduckgoose.utils.ItemArrayStack;
+import io.github.duckduckgoose.entities.Goose;
+
+import java.util.ArrayList;
 
 /**
  * Contains all methods for drawing the hotbar and giving the item hotbar functionality
@@ -50,6 +54,29 @@ public class Hotbar {
 
     public void removeItem(int index) {
         itemArray.removeItem(index); update();
+    }
+
+    //Updates every item in the hotbar rather than just the selected one
+    //so the water bottle's droplets keep flying even after you switch to another item
+    public void updateItems(float delta, ArrayList<Goose> geese) {
+        for (int i = 0; i < size; i++) {
+            AbstractItem item = itemArray.getItem(i);
+            if (item != null) {
+                item.update(delta, geese);
+                if (item.isFinished()) {
+                    removeItem(i);
+                }
+            }
+        }
+    }
+
+    public void renderItems(ShapeRenderer shapeRenderer) {
+        for (int i = 0; i < size; i++) {
+            AbstractItem item = itemArray.getItem(i);
+            if (item != null) {
+                item.render(shapeRenderer);
+            }
+        }
     }
 
     /**
@@ -101,7 +128,12 @@ public class Hotbar {
                 Stack stack = new Stack();
                 stack.add(icon);
 
-                Label countLabel = new Label(String.valueOf(count), skin);
+                //items like the water bottle show their ammo instead of how many there are
+                String slotText = item.getHudText();
+                if (slotText.isEmpty()) {
+                    slotText = String.valueOf(count);
+                }
+                Label countLabel = new Label(slotText, skin);
                 Table overlay = new Table();
                 overlay.add(countLabel).expand().bottom().right().pad(2);
                 stack.add(overlay);

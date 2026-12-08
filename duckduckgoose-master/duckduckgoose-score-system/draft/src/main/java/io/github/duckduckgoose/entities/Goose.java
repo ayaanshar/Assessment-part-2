@@ -32,6 +32,8 @@ public class Goose extends AbstractEntity {
 
     Color colour = new Color(Color.WHITE);
     boolean chasing = true;
+    private float health = 30f; //the water bottle's droplets do 10 damage each
+    private int killPoints = 10;
 
     public boolean isChasing() { return this.chasing; }
 
@@ -44,6 +46,10 @@ public class Goose extends AbstractEntity {
     }
 
     public int getPoints() { return points; }
+
+    public int getKillPoints() {
+        return killPoints;
+    }
 
     /**
      * Constructor method for the Goose object
@@ -100,6 +106,26 @@ public class Goose extends AbstractEntity {
         if (feedNum == 0) {
             chasing = false;
         }
+    }
+
+    public void takeDamage(float damageAmount) {
+        health = health - damageAmount;
+    }
+
+    public boolean isDead() {
+        return health <= 0;
+    }
+
+    //Checks if a point is inside the goose's sprite
+    //the goose picture only fills the top half of its frame, so it's drawn above its position (see draw())
+    //this checks where the goose actually appears on screen so you hit what you aim at
+    public boolean containsPoint(float pointX, float pointY) {
+        float spriteCentreY = bounds.y + 1.45f;
+        return Math.abs(pointX - x) < 0.4f && Math.abs(pointY - spriteCentreY) < 0.45f;
+    }
+
+    public void dispose() {
+        animationSheet.dispose();
     }
 
     /**

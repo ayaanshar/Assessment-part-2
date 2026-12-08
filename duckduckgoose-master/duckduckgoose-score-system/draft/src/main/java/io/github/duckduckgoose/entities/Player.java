@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 // This is for the colour don't get confused with the other one cuz intellij just imports some bs
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import io.github.duckduckgoose.effects.EffectsHandler;
 import io.github.duckduckgoose.items.BirdSeeds;
 import io.github.duckduckgoose.utils.ItemStack;
@@ -40,6 +41,7 @@ public class Player extends AbstractEntity {
     AbstractItem currentItem;
     EffectsHandler effectsHandler = new EffectsHandler();
     int hotbarItemIndex = 0;
+    private Vector2 aimTarget = new Vector2(); //where the mouse is in the game world, used to aim the water bottle
 
     // Player spritesheet
     final Texture playerSheet = new Texture("ver_3/assets/sprites/Farmer_1_32x32.png");
@@ -164,7 +166,8 @@ public class Player extends AbstractEntity {
         }
 
         // Use item when you press E, to avoid spamming E use isKeyJustPressed
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+        //left click uses the selected item too, so you can aim the water bottle with the mouse and click to squeeze it
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E) || Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             useItem();
         }
 
@@ -219,6 +222,14 @@ public class Player extends AbstractEntity {
         this.health++;
     }
 
+    public void donutHealEffect() {
+        this.health += GlobalVariables.donutBonusHealth;
+    }
+
+    public void toastHealthEffect() {
+        this.health += GlobalVariables.toastBonusHealth;
+    }
+
     public void resetHealth() {
         this.health = GlobalVariables.playerHealth;
         this.alive = true;
@@ -266,9 +277,22 @@ public class Player extends AbstractEntity {
     private void useItem() {
         if (currentItem != null) {
             currentItem.use(effectsHandler, this);
-            hotbar.removeItem(hotbarItemIndex);
+            if (currentItem.isUsedUp()) {
+                hotbar.removeItem(hotbarItemIndex);
+            }
+            else {
+                hotbar.update();
+            }
             currentItem = null;
         }
+    }
+
+    public Vector2 getAimTarget() {
+        return aimTarget;
+    }
+
+    public void setAimTarget(float targetX, float targetY) {
+        aimTarget.set(targetX, targetY);
     }
 
 }
