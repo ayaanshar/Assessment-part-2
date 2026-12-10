@@ -84,6 +84,7 @@ public class Main extends ApplicationAdapter {
         viewport = new FitViewport(20, 12, camera);
         batch = new SpriteBatch();
         shape = new ShapeRenderer();
+        shape.setAutoShapeType(true); //lets the arrowhead switch to lines to draw its ring
 
         // Create the controls UI
         stage = new Stage(new ExtendViewport(Gdx.graphics.getWidth(), Gdx.graphics.getHeight()));
@@ -127,15 +128,16 @@ public class Main extends ApplicationAdapter {
             );
         }
 
-        // Adding items for testing
-        Vector2 itemSpawn = randomGooseSpawn();
+        //spade spawns where it's placed in tiled, the arrowhead stays buried until it's dug up
+        Vector2 spadeSpawn = gameMap.getSpadeSpawn();
         pickableItems.add(
-                new EnergyDrink(itemSpawn.x, itemSpawn.y)
+                new Spade(spadeSpawn.x, spadeSpawn.y, gameMap.getDigSpot())
         );
 
         // Once everythings been instantiated we can create a collision handler and events handler
         collisionHandler = new CollisionHandler(gameMap.getWalls(), geese, player, pickableItems, gameHud);
-        eventsHandler = new EventsHandler(player.getDroppedSeeds(), geese, gameMap.getGooseStampede(), gameMap.getStatue(), gameHud);
+        eventsHandler = new EventsHandler(player.getDroppedSeeds(), geese, gameMap.getGooseStampede(),
+                                        gameMap.getStatue(), gameMap.getLakeCurse(), player.getEffectsHandler(), gameHud);
     }
 
     /**
@@ -386,7 +388,7 @@ public class Main extends ApplicationAdapter {
         player.resetHealth();
         player.getDroppedSeeds().clear();
         player.getHotbar().clearItems(); //otherwise startGame adds seeds on top of the leftover ones
-        pickableItems.clear(); //otherwise another energy drink is added every restart
+        pickableItems.clear(); //otherwise another spade is added every restart
         GlobalVariables.playerSpeedMultiplier = GlobalVariables.defaultSpeedMultiplier; //in case you died with the speed boost on
 
         gameHud.reset();

@@ -41,7 +41,7 @@ public class Player extends AbstractEntity {
     AbstractItem currentItem;
     EffectsHandler effectsHandler = new EffectsHandler();
     int hotbarItemIndex = 0;
-    private Vector2 aimTarget = new Vector2(); //where the mouse is in the game world, used to aim the water bottle
+    private Vector2 aimTarget = new Vector2(); //where the mouse is in the game world
 
     // Player spritesheet
     final Texture playerSheet = new Texture("ver_3/assets/sprites/Farmer_1_32x32.png");
@@ -289,6 +289,15 @@ public class Player extends AbstractEntity {
 
     public Vector2 getAimTarget() {
         return aimTarget;
+    }
+
+    public EffectsHandler getEffectsHandler() {
+        return effectsHandler;
+    }
+
+    //swaps whatever the player is holding for a new item, it stays in the same hotbar slot
+    public void replaceCurrentItem(AbstractItem item) {
+        hotbar.replaceItem(hotbarItemIndex, item);
     }
 
     public void setAimTarget(float targetX, float targetY) {

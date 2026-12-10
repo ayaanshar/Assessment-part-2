@@ -106,6 +106,11 @@ public class ItemArrayStack {
         size--;
     }
 
+    //puts a different item in the same slot, used when the spade turns into the arrowhead
+    public void replaceItem(int index, AbstractItem item) {
+        items[index] = new ItemStack(item, 1);
+    }
+
     /**
      * Clears all items from the stack.
      */

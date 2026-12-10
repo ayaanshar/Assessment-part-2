@@ -34,7 +34,10 @@ public class GameMap {
     int belowLayers[];
     int aboveLayers[];
 
-    Rectangle statue, gooseStampede;
+    Rectangle statue, gooseStampede, lakeCurse;
+
+    Vector2 spadeSpawn = new Vector2();
+    Rectangle digSpot; //where the arrowhead is buried
 
     /**
      * Renders the map and gets the properties of the map.
@@ -54,6 +57,7 @@ public class GameMap {
         loadPlayerSpawn();
         loadGeeseSpawn();
         loadEventsLayer();
+        loadItemSpawn();
     }
 
     /**
@@ -96,6 +100,22 @@ public class GameMap {
         }
     }
 
+    //gets where the spade spawns and where the arrowhead is buried from the itemSpawn layer
+    private void loadItemSpawn(){
+        MapLayer layer = map.getLayers().get("itemSpawn");
+
+        Rectangle temp = ((RectangleMapObject) layer.getObjects().get("spade")).getRectangle();
+        spadeSpawn.set(temp.x / tile_size, temp.y / tile_size);
+
+        temp = ((RectangleMapObject) layer.getObjects().get("digSpot")).getRectangle();
+        digSpot = new Rectangle(
+                temp.x / tile_size,
+                temp.y / tile_size,
+                temp.width / tile_size,
+                temp.height / tile_size
+        );
+    }
+
     /**
      * Loads the areas on the map where hidden events can be triggered.
      */
@@ -112,6 +132,15 @@ public class GameMap {
         object = map.getLayers().get("events").getObjects().get("statue");
         temp = ((RectangleMapObject) object ).getRectangle();
         statue = new Rectangle(
+                temp.x / tile_size,
+                temp.y / tile_size,
+                temp.width / tile_size,
+                temp.height / tile_size
+        );
+
+        object = map.getLayers().get("events").getObjects().get("lakeCurse");
+        temp = ((RectangleMapObject) object).getRectangle();
+        lakeCurse = new Rectangle(
                 temp.x / tile_size,
                 temp.y / tile_size,
                 temp.width / tile_size,
@@ -137,6 +166,18 @@ public class GameMap {
 
     public Rectangle getGooseStampede() {
         return gooseStampede;
+    }
+
+    public Rectangle getLakeCurse() {
+        return lakeCurse;
+    }
+
+    public Vector2 getSpadeSpawn() {
+        return spadeSpawn;
+    }
+
+    public Rectangle getDigSpot() {
+        return digSpot;
     }
 
     public float getWidth()  {

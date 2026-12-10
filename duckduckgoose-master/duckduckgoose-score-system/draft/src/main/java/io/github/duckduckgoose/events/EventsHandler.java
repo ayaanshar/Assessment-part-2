@@ -2,10 +2,12 @@ package io.github.duckduckgoose.events;
 
 import java.util.ArrayList;
 import com.badlogic.gdx.math.Rectangle;
+import io.github.duckduckgoose.effects.EffectsHandler;
 import io.github.duckduckgoose.entities.Goose;
 import io.github.duckduckgoose.items.BirdSeeds;
 import io.github.duckduckgoose.ui.GameHUD;
 import io.github.duckduckgoose.utils.GlobalVariables;
+import io.github.duckduckgoose.effects.EffectsHandler;
 
 /**
  * Handles the state and duration of hidden events
@@ -17,9 +19,11 @@ public class EventsHandler {
 
     private final Rectangle gooseStampedeRect;
     private final Rectangle statueRect;
+    private final Rectangle lakeCurseRect;
 
     private GooseStampedeEvent gooseStampedeEvent;
     private SummonDuckEvent summonDuckEvent;
+    private LakeCurseEvent lakeCurseEvent;
     private AbstractEvent currentEvent;
 
     // We'll need an instance of gameHud so that you can show the 3 second countdown before an event starts
@@ -34,13 +38,17 @@ public class EventsHandler {
      * @param droppedSeeds an array of all the seeds active on the map
      * @param gooseStampedeRect the area where the goose Stampede can be activated
      * @param statueRect the area where the statue can be activated
+     * @param lakeCurseRect the area where the lake curse can be activated
      */
     public EventsHandler(ArrayList<BirdSeeds> droppedSeeds, ArrayList<Goose> geese,
-                         Rectangle gooseStampedeRect, Rectangle statueRect, GameHUD gameHud) {
+                         Rectangle gooseStampedeRect, Rectangle statueRect,
+                         Rectangle lakeCurseRect, EffectsHandler effectsHandler, GameHUD gameHud) {
         this.droppedSeeds = droppedSeeds;
         this.geese = geese;
         this.gooseStampedeRect = gooseStampedeRect;
         this.statueRect = statueRect;
+        this.lakeCurseRect = lakeCurseRect;
+        this.lakeCurseEvent = new LakeCurseEvent(effectsHandler);
         this.gameHud = gameHud;
 
         this.gooseStampedeEvent = new GooseStampedeEvent(geese, gooseStampedeRect);
@@ -54,7 +62,7 @@ public class EventsHandler {
      */
     public void update(float delta) {
 
-        if (!gooseStampedeEvent.isActivated() || !summonDuckEvent.isActivated()) {
+        if (!gooseStampedeEvent.isActivated() || !summonDuckEvent.isActivated() || !lakeCurseEvent.isActivated()) {
 
             if (currentEvent != null && !currentEvent.isActivated()) {
                // Start countdown and show the timer
@@ -85,6 +93,10 @@ public class EventsHandler {
 
             if (seeds.getBounds().overlaps(statueRect) & !summonDuckEvent.isActivated()) {
                 return summonDuckEvent;
+            }
+
+            if (seeds.getBounds().overlaps(lakeCurseRect) && !lakeCurseEvent.isActivated()) {
+                return lakeCurseEvent;
             }
         } return null;
     }

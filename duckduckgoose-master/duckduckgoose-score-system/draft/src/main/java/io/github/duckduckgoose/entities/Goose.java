@@ -34,8 +34,18 @@ public class Goose extends AbstractEntity {
     boolean chasing = true;
     private float health = 30f; //the water bottle's droplets do 10 damage each
     private int killPoints = 10;
+    private float freezeTimer = 0f;
+    private Color frozenColour = new Color(0.6f, 0.8f, 1f, 1f); //light blue tint while frozen
 
     public boolean isChasing() { return this.chasing; }
+
+    public void freeze(float duration) {
+        freezeTimer = duration;
+    }
+
+    public boolean isFrozen() {
+        return freezeTimer > 0;
+    }
 
     public void setChasing(boolean chasing) {
         this.chasing = chasing;
@@ -95,6 +105,12 @@ public class Goose extends AbstractEntity {
      */
     public void update(Player player, ArrayList<BirdSeeds> droppedSeeds, float deltaTime) {
         Vector2 nearestTarget = findNearestTarget(droppedSeeds, player);
+        //frozen geese don't move or animate
+        if (isFrozen()) {
+            freezeTimer -= deltaTime;
+            updateBounds();
+            return;
+        }
         if (chasing) { chaseTarget(deltaTime, nearestTarget); }
 
         updateBounds();
@@ -184,6 +200,10 @@ public class Goose extends AbstractEntity {
         // Is the goose moving left
         boolean movingLeft = xVelocity < 0;
 
+        if (isFrozen()) {
+            batch.setColor(frozenColour);
+        }
+
         if (movingLeft) {
             // Flip da goose
             batch.draw(
@@ -200,6 +220,7 @@ public class Goose extends AbstractEntity {
             // Dont flip
             batch.draw(currentFrame, drawX, drawY, 2f, 2f);
         }
+        batch.setColor(Color.WHITE);
     }
 
     /**

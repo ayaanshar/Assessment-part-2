@@ -29,9 +29,12 @@ public class GlobalVariables {
     public static float playerSpeedMultiplier = 1f;
     public static final float defaultSpeedMultiplier = 1f;
     public static float speedEffectMultiplier = 1.4f;
+    public static float slowEffectMultiplier = 0.6f;
 
     // Item stats
     public static final float energyDrinkDuration = 3f;
+    public static final float arrowheadRadius = 6f; //in tiles
+    public static final float arrowheadDuration = 9f;
 
     // Misc...
     public static final float lerpFactor = 0.05f; // The higher the lerp factor the faster the camera pans
@@ -40,6 +43,7 @@ public class GlobalVariables {
     public static final int gooseMaxFeed = 1;
     public static final int duckMaxFeed = 12;
     public static final int eventCountDown = 3;
+    public static final float lakeCurseDuration = 10f;
 
     public static final String mapPath = "ver_3/maps/campus_east.tmx";
     public static final Skin skin = new Skin(Gdx.files.internal("ver_3/ui/glassy-ui.json"));

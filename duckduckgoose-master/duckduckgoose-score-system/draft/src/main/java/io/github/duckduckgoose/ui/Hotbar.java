@@ -56,6 +56,10 @@ public class Hotbar {
         itemArray.removeItem(index); update();
     }
 
+    public void replaceItem(int index, AbstractItem item) {
+        itemArray.replaceItem(index, item); update();
+    }
+
     //Updates every item in the hotbar rather than just the selected one
     //so the water bottle's droplets keep flying even after you switch to another item
     public void updateItems(float delta, ArrayList<Goose> geese) {

@@ -74,7 +74,7 @@ public class CollisionHandler {
             Vector2 pushVector = new Vector2();
 
             if (gooseA.checkEntityCollision(player)) {
-                if (gooseA.isChasing()) {
+                if (gooseA.isChasing() && !gooseA.isFrozen()) { //frozen geese can't hurt the player
                     player.decreaseHealth();
                 }
                 pushVector.add(CollisionUtils.push(gooseA, player));
