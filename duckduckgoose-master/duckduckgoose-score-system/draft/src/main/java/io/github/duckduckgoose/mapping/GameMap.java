@@ -38,6 +38,7 @@ public class GameMap {
 
     Vector2 spadeSpawn = new Vector2();
     Rectangle digSpot; //where the arrowhead is buried
+    ArrayList<Vector2> potatoSpawns = new ArrayList<>();
 
     /**
      * Renders the map and gets the properties of the map.
@@ -114,6 +115,13 @@ public class GameMap {
                 temp.width / tile_size,
                 temp.height / tile_size
         );
+
+        for (RectangleMapObject object : layer.getObjects().getByType(RectangleMapObject.class)) {
+            if (object.getName().equals("potato")) {
+                Rectangle potatoSpawn = object.getRectangle();
+                potatoSpawns.add(new Vector2(potatoSpawn.x / tile_size, potatoSpawn.y / tile_size));
+            }
+        }
     }
 
     /**
@@ -178,6 +186,10 @@ public class GameMap {
 
     public Rectangle getDigSpot() {
         return digSpot;
+    }
+
+    public ArrayList<Vector2> getPotatoSpawns() {
+        return potatoSpawns;
     }
 
     public float getWidth()  {

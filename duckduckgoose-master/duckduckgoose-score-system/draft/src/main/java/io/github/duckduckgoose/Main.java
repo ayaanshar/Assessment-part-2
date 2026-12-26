@@ -134,6 +134,10 @@ public class Main extends ApplicationAdapter {
                 new Spade(spadeSpawn.x, spadeSpawn.y, gameMap.getDigSpot())
         );
 
+        for (Vector2 potatoSpawn : gameMap.getPotatoSpawns()) {
+            pickableItems.add(new Potato(potatoSpawn.x, potatoSpawn.y));
+        }
+
         // Once everythings been instantiated we can create a collision handler and events handler
         collisionHandler = new CollisionHandler(gameMap.getWalls(), geese, player, pickableItems, gameHud);
         eventsHandler = new EventsHandler(player.getDroppedSeeds(), geese, gameMap.getGooseStampede(),

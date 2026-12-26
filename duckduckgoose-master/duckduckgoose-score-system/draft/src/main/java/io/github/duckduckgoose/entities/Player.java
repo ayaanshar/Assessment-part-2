@@ -230,6 +230,10 @@ public class Player extends AbstractEntity {
         this.health += GlobalVariables.toastBonusHealth;
     }
 
+    public void potatoHealthEffect() {
+        this.health += GlobalVariables.potatoBonusHealth;
+    }
+
     public void resetHealth() {
         this.health = GlobalVariables.playerHealth;
         this.alive = true;

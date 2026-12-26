@@ -16,6 +16,7 @@ public class GlobalVariables {
     public static final float playerHealth = 200f;
     public static final float donutBonusHealth = 40f;
     public static final float toastBonusHealth = 90f;
+    public static final float potatoBonusHealth = 60f;
 
     // Size stuff
     public static final float playerRadius = 0.5f;
