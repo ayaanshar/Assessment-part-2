@@ -111,10 +111,18 @@ public class ItemArrayStack {
         items[index] = new ItemStack(item, 1);
     }
 
-    /**
-     * Clears all items from the stack.
-     */
-    public void clearAll() {
-        Arrays.fill(items, null);
+    //returns true if there's a free slot, or a stack of the same item to add to
+    public boolean hasSpaceFor(String itemName) {
+        for (ItemStack itemStack : items) {
+            if (itemStack == null || itemStack.getItemName().equals(itemName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //arrays can't change size, so this copies everything into one that's 1 bigger
+    public void expand() {
+        items = Arrays.copyOf(items, items.length + 1);
     }
 }

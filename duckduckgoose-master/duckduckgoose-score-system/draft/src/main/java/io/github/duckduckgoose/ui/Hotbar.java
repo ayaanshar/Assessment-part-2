@@ -14,6 +14,7 @@ import io.github.duckduckgoose.utils.ItemArrayStack;
 import io.github.duckduckgoose.entities.Goose;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * Contains all methods for drawing the hotbar and giving the item hotbar functionality
@@ -43,13 +44,34 @@ public class Hotbar {
     }
 
     public void addItem(AbstractItem item) {
+        if (!itemArray.hasSpaceFor(item.getName())) {
+            addSlot();
+        }
         itemArray.addItem(item);
         update();
     }
 
     public void addItemStack(ItemStack itemStack) {
+        if (!itemArray.hasSpaceFor(itemStack.getItemName())) {
+            addSlot();
+        }
         itemArray.addItemStack(itemStack);
         update();
+    }
+
+    //adds one more slot to the end of the hotbar, used when the player picks something up with a full inventory
+    private void addSlot() {
+        itemArray.expand();
+        size++;
+        slots = Arrays.copyOf(slots, size);
+        cells = Arrays.copyOf(cells, size);
+        buildSlot(size - 1);
+    }
+
+    private void buildSlot(int index) {
+        slots[index] = new Table();
+        slots[index].setBackground(slotBackground);
+        cells[index] = table.add(slots[index]).size(64).pad(4);
     }
 
     public void removeItem(int index) {
@@ -112,9 +134,7 @@ public class Hotbar {
         slots = new Table[size];
 
         for (int i = 0; i < size; i++) {
-            slots[i] = new Table();
-            slots[i].setBackground(slotBackground);
-            cells[i] = table.add(slots[i]).size(64).pad(4);
+            buildSlot(i);
         }
     }
 
@@ -177,10 +197,19 @@ public class Hotbar {
     }
 
     /**
-     * Removes all items from the hotbar.
+     * Removes all items from the hotbar and puts it back to its original size.
      */
     public void clearItems() {
-        itemArray.clearAll();
+        size = GlobalVariables.inventorySize;
+        activeIndex = 0;
+        itemArray = new ItemArrayStack(size);
+        slots = new Table[size];
+        cells = new Cell[size];
+        table.clearChildren();
+
+        for (int i = 0; i < size; i++) {
+            buildSlot(i);
+        }
         update();
     }
 

@@ -242,16 +242,22 @@ public class Player extends AbstractEntity {
     // Item management
 
     /**
-     * Controlling the hotbar with numbers 1-5 and returns an index to set currentItem with.
+     * Controlling the hotbar with numbers 1-9 and arrow keys, and returns an index to set currentItem with.
      *
      * @return the index value for the hotbar
      */
     private int getKeyNumber() {
-        if (Gdx.input.isKeyPressed(Input.Keys.NUM_1)) return 0;
-        if (Gdx.input.isKeyPressed(Input.Keys.NUM_2)) return 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.NUM_3)) return 2;
-        if (Gdx.input.isKeyPressed(Input.Keys.NUM_4)) return 3;
-        if (Gdx.input.isKeyPressed(Input.Keys.NUM_5)) return 4;
+        int slots = hotbar.getSize();
+
+        for (int i = 0; i < slots && i < 9; i++) {
+            if (Gdx.input.isKeyPressed(Input.Keys.NUM_1 + i))
+                return i;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT))
+            return (hotbarItemIndex + 1) % slots;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT))
+            return (hotbarItemIndex - 1 + slots) % slots;
         return hotbarItemIndex;
     }
 
@@ -265,6 +271,13 @@ public class Player extends AbstractEntity {
      * @param itemStack stack containing all the items in the hotbar
      */
     public void pickUpStack(ItemStack itemStack) { hotbar.addItemStack(itemStack); }
+
+    //goes back to the first slot too, otherwise the player could be holding a slot that doesn't exist anymore
+    public void resetHotbar() {
+        hotbar.clearItems();
+        hotbarItemIndex = 0;
+        currentItem = null;
+    }
 
     /**
      * Use number system and set currentItem to one of hotbar.

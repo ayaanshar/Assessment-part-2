@@ -12,7 +12,7 @@ import java.util.List;
 public class GlobalVariables {
 
     // Damage + Health stuff
-    public static final float gooseDamage = 0.2f;
+    public static final float gooseDamage = 0.05f;
     public static final float playerHealth = 200f;
     public static final float donutBonusHealth = 40f;
     public static final float toastBonusHealth = 90f;

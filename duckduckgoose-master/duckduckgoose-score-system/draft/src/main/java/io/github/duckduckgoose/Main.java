@@ -391,7 +391,7 @@ public class Main extends ApplicationAdapter {
 
         player.resetHealth();
         player.getDroppedSeeds().clear();
-        player.getHotbar().clearItems(); //otherwise startGame adds seeds on top of the leftover ones
+        player.resetHotbar(); //otherwise startGame adds seeds on top of the leftover ones
         pickableItems.clear(); //otherwise another spade is added every restart
         GlobalVariables.playerSpeedMultiplier = GlobalVariables.defaultSpeedMultiplier; //in case you died with the speed boost on
 
