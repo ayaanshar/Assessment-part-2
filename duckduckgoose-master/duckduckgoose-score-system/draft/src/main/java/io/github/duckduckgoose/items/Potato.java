@@ -9,6 +9,8 @@ import io.github.duckduckgoose.entities.Player;
 public class Potato extends AbstractItem {
     public static final Texture texture = new Texture("ver_3/assets/items/potato.png");
     public static final TextureRegion textureRegion = new TextureRegion(texture);
+    private static final float drawSize = 1f; //how big the potato is on the map
+
     /**
      * Constructor method for an abstract item
      *
@@ -44,6 +46,8 @@ public class Potato extends AbstractItem {
         if (collected) {
             return;
         }
-        batch.draw(textureRegion, x, y, 0.5f, 0.5f);
+        //moved back by half the extra size so it stays centred
+        float offset = (drawSize - 0.5f) / 2;
+        batch.draw(textureRegion, x - offset, y - offset, drawSize, drawSize);
     }
 }

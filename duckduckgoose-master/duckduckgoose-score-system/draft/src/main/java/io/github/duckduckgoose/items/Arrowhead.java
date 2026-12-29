@@ -1,5 +1,6 @@
 package io.github.duckduckgoose.items;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -16,6 +17,7 @@ public class Arrowhead extends AbstractItem {
     public static final Texture texture = new Texture("ver_3/assets/items/arrowhead.png");
     public static final TextureRegion textureRegion = new TextureRegion(texture);
     private static final float pulseSpeed = 12f; //tiles per second
+    private static final Color freezeColour = new Color(0.6f, 0.8f, 1f, 1f); //light blue
 
     private boolean used = false;
     private boolean finished = false;
@@ -57,7 +59,7 @@ public class Arrowhead extends AbstractItem {
         if (used && !finished) {
             for (Goose goose : geese) {
                 if (Vector2.dst(useX, useY, goose.getX(), goose.getY()) <= GlobalVariables.arrowheadRadius) {
-                    goose.freeze(GlobalVariables.arrowheadDuration);
+                    goose.freeze(GlobalVariables.arrowheadDuration, freezeColour);
                 }
             }
             finished = true;
@@ -82,7 +84,7 @@ public class Arrowhead extends AbstractItem {
             return;
         }
         shapeRenderer.set(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(0.6f, 0.8f, 1f, 1f);
+        shapeRenderer.setColor(freezeColour);
         for (int i = 0; i < 3; i++) {
             shapeRenderer.circle(useX, useY, pulseRadius + i * 0.05f, 64);
         }

@@ -39,6 +39,8 @@ public class GameMap {
     Vector2 spadeSpawn = new Vector2();
     Rectangle digSpot; //where the arrowhead is buried
     ArrayList<Vector2> potatoSpawns = new ArrayList<>();
+    ArrayList<Vector2> bellSpawns = new ArrayList<>();
+    ArrayList<Vector2> footballSpawns = new ArrayList<>();
 
     /**
      * Renders the map and gets the properties of the map.
@@ -121,6 +123,14 @@ public class GameMap {
                 Rectangle potatoSpawn = object.getRectangle();
                 potatoSpawns.add(new Vector2(potatoSpawn.x / tile_size, potatoSpawn.y / tile_size));
             }
+            else if (object.getName().equals("bell")) {
+                Rectangle bellSpawn = object.getRectangle();
+                bellSpawns.add(new Vector2(bellSpawn.x / tile_size, bellSpawn.y / tile_size));
+            }
+            else if (object.getName().equals("football")) {
+                Rectangle footballSpawn = object.getRectangle();
+                footballSpawns.add(new Vector2(footballSpawn.x / tile_size, footballSpawn.y / tile_size));
+            }
         }
     }
 
@@ -190,6 +200,14 @@ public class GameMap {
 
     public ArrayList<Vector2> getPotatoSpawns() {
         return potatoSpawns;
+    }
+
+    public ArrayList<Vector2> getBellSpawns() {
+        return bellSpawns;
+    }
+
+    public ArrayList<Vector2> getFootballSpawns() {
+        return footballSpawns;
     }
 
     public float getWidth()  {

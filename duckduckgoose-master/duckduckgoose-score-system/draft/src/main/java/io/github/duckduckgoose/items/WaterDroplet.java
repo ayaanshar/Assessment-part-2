@@ -4,7 +4,6 @@ import com.badlogic.gdx.math.Vector2;
 
 
 public class WaterDroplet {
-    //goose patrol used pixels, this game uses tiles, so the pixel values are divided by 32 (1 tile = 32 pixels)
     private static final float pixelsPerTile = 32f;
     public static final float speed = 500f / pixelsPerTile;
     public static final float maxRange = 160f / pixelsPerTile;

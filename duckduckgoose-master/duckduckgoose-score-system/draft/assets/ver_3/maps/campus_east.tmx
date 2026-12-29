@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="80" height="90" tilewidth="32" tileheight="32" infinite="0" nextlayerid="30" nextobjectid="655">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="80" height="90" tilewidth="32" tileheight="32" infinite="0" nextlayerid="30" nextobjectid="661">
  <tileset firstgid="1" source="../assets/Forest.tsx"/>
  <tileset firstgid="210" source="../assets/City.tsx"/>
  <tileset firstgid="613" source="../assets/Swamp.tsx"/>
@@ -204,9 +204,13 @@
   <object id="649" name="potato" x="1408" y="2016" width="32" height="32"/>
   <object id="650" name="potato" x="480" y="1408" width="32" height="32"/>
   <object id="651" name="potato" x="1280" y="416" width="32" height="32"/>
-  <object id="652" name="potato" x="1312" y="960" width="32" height="32"/>
-  <object id="653" name="potato" x="1984" y="2080" width="32" height="32"/>
   <object id="654" name="potato" x="1504" y="2400" width="32" height="32"/>
+  <object id="655" name="bell" x="832" y="1696" width="32" height="32"/>
+  <object id="656" name="bell" x="1312" y="928" width="32" height="32"/>
+  <object id="657" name="bell" x="1984" y="2080" width="32" height="32"/>
+  <object id="658" name="football" x="768" y="1280" width="32" height="32"/>
+  <object id="659" name="football" x="1632" y="1248" width="32" height="32"/>
+  <object id="660" name="football" x="1760" y="1856" width="32" height="32"/>
  </objectgroup>
  <layer id="28" name="statue" width="80" height="90">
   <data encoding="csv">

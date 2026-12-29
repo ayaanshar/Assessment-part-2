@@ -35,12 +35,21 @@ public class Goose extends AbstractEntity {
     private float health = 30f; //the water bottle's droplets do 10 damage each
     private int killPoints = 10;
     private float freezeTimer = 0f;
-    private Color frozenColour = new Color(0.6f, 0.8f, 1f, 1f); //light blue tint while frozen
+    private Vector2 ballTarget = null; //position of the football
+    private Color frozenColour = new Color(Color.WHITE); //tint while frozen
 
     public boolean isChasing() { return this.chasing; }
 
-    public void freeze(float duration) {
-        freezeTimer = duration;
+    public void freeze(float duration, Color colour) {
+        //stops the bell cutting the arrowhead's freeze short
+        if (duration > freezeTimer) {
+            freezeTimer = duration;
+            frozenColour = colour;
+        }
+    }
+
+    public void setBallTarget(Vector2 ballTarget) {
+        this.ballTarget = ballTarget;
     }
 
     public boolean isFrozen() {
@@ -110,6 +119,11 @@ public class Goose extends AbstractEntity {
             freezeTimer -= deltaTime;
             updateBounds();
             return;
+        }
+        //if there is a ball to go for the goose runs to it instead of the player
+        if (ballTarget != null) {
+            //goose picture is drawn 1 tile above its position
+            nearestTarget = new Vector2(ballTarget.x - x, ballTarget.y - 1f - y);
         }
         if (chasing) { chaseTarget(deltaTime, nearestTarget); }
 

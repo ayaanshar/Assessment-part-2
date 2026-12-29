@@ -36,6 +36,9 @@ public class GlobalVariables {
     public static final float energyDrinkDuration = 3f;
     public static final float arrowheadRadius = 6f; //in tiles
     public static final float arrowheadDuration = 9f;
+    public static final float bellRadius = 4f; //in tiles
+    public static final float bellDuration = 3f;
+    public static final float footballDuration = 7f;
 
     // Misc...
     public static final float lerpFactor = 0.05f; // The higher the lerp factor the faster the camera pans

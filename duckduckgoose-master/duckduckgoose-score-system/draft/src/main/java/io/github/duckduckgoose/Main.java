@@ -138,6 +138,14 @@ public class Main extends ApplicationAdapter {
             pickableItems.add(new Potato(potatoSpawn.x, potatoSpawn.y));
         }
 
+        for (Vector2 bellSpawn : gameMap.getBellSpawns()) {
+            pickableItems.add(new Bell(bellSpawn.x, bellSpawn.y));
+        }
+
+        for (Vector2 footballSpawn : gameMap.getFootballSpawns()) {
+            pickableItems.add(new Football(footballSpawn.x, footballSpawn.y));
+        }
+
         // Once everythings been instantiated we can create a collision handler and events handler
         collisionHandler = new CollisionHandler(gameMap.getWalls(), geese, player, pickableItems, gameHud);
         eventsHandler = new EventsHandler(player.getDroppedSeeds(), geese, gameMap.getGooseStampede(),
@@ -208,6 +216,7 @@ public class Main extends ApplicationAdapter {
                 }
 
                 updateItems();
+                player.getHotbar().renderItems(batch); //drawn before the geese so the ball is underneath them
                 player.draw(batch);
                 updateGeese();
 

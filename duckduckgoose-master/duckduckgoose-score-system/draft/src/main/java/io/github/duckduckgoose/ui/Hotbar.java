@@ -3,6 +3,7 @@ package io.github.duckduckgoose.ui;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -91,6 +92,7 @@ public class Hotbar {
                 item.update(delta, geese);
                 if (item.isFinished()) {
                     removeItem(i);
+                    item.reset();
                 }
             }
         }
@@ -101,6 +103,15 @@ public class Hotbar {
             AbstractItem item = itemArray.getItem(i);
             if (item != null) {
                 item.render(shapeRenderer);
+            }
+        }
+    }
+
+    public void renderItems(SpriteBatch batch) {
+        for (int i = 0; i < size; i++) {
+            AbstractItem item = itemArray.getItem(i);
+            if (item != null) {
+                item.render(batch);
             }
         }
     }

@@ -93,6 +93,11 @@ public abstract class AbstractItem {
 
     }
 
+    //for items that use a picture instead of a shape
+    public void render(SpriteBatch batch) {
+
+    }
+
     //text shown in the corner of the hotbar slot, if it's empty the slot shows how many there are instead
     public String getHudText() {
         return "";
@@ -105,6 +110,11 @@ public abstract class AbstractItem {
 
     public boolean isFinished() {
         return false;
+    }
+
+    //gets the next item in the stack ready to use
+    public void reset() {
+
     }
 
 }
